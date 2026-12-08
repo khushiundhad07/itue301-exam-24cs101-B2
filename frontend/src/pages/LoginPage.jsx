@@ -33,7 +33,7 @@ function LoginPage() {
   }
 
   return (
-    <div>
+    <div className="login-page">
       <h2>Login</h2>
       <form onSubmit={handleSubmit} className="form">
         <input type="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} required />

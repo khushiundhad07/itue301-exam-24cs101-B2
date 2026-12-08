@@ -87,20 +87,21 @@ dynamic-import/preload helper to the main bundle. The real saving appears when t
 
 ## 6. Caching - response times (Task 5b)
 
-`GET /api/v1/hubs` measured in Postman (first request after start or after `PATCH /hubs/:id` is a MISS; repeats within 60 s are HIT).
+`GET /api/v1/hubs` measured with curl (`time_total`). Before each MISS the cache was cleared by calling `PATCH /hubs/:id` as agent;
+the HIT requests were repeated within the 60 s TTL.
 
 | Request | X-Cache | Response time (ms) |
 |---|---|---|
-| 1 | MISS | |
-| 2 | MISS | |
-| 3 | MISS | |
-| **Average MISS** | | |
-| 1 | HIT | |
-| 2 | HIT | |
-| 3 | HIT | |
-| **Average HIT** | | |
+| 1 | MISS | 66.9 |
+| 2 | MISS | 34.1 |
+| 3 | MISS | 63.4 |
+| **Average MISS** | | **54.8** |
+| 1 | HIT | 2.5 |
+| 2 | HIT | 2.6 |
+| 3 | HIT | 1.9 |
+| **Average HIT** | | **2.3** |
 
-Interpretation: ____________________________________________
+Interpretation: serving hubs from node-cache (HIT, ~2.3 ms) is about 24x faster than querying MongoDB Atlas (MISS, ~54.8 ms), because a HIT skips the network round-trip to the database entirely.
 
 ---
 

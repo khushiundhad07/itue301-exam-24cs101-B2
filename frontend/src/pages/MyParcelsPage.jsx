@@ -64,7 +64,7 @@ function MyParcelsPage() {
   if (error) return <p className="error">{error}</p>;
 
   return (
-    <div>
+    <div className="parcels-page">
       <h2>My Parcels</h2>
       <label>
         Filter by status:{' '}

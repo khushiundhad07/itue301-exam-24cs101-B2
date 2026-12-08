@@ -11,6 +11,9 @@ const authRoutes = require('./routes/authRoutes');
 const hubRoutes = require('./routes/hubRoutes');
 const parcelRoutes = require('./routes/parcelRoutes');
 
+// Register event listeners once
+require('./listeners/notificationListener');
+
 const app = express();
 
 // Order: requestLogger -> express.json() -> routers -> 404 -> error handler

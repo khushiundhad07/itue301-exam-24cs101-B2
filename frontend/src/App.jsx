@@ -1,10 +1,13 @@
+import { lazy, Suspense } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import NavBar from './components/NavBar';
 import ProtectedRoute from './components/ProtectedRoute';
 import LoginPage from './pages/LoginPage';
 import BookParcelPage from './pages/BookParcelPage';
 import MyParcelsPage from './pages/MyParcelsPage';
-import AgentPanel from './pages/AgentPanel';
+
+// Lazy-loaded: downloaded as a separate chunk only when /agent is opened
+const AgentPanel = lazy(() => import('./pages/AgentPanel'));
 
 function App() {
   return (
@@ -33,7 +36,9 @@ function App() {
             path="/agent"
             element={
               <ProtectedRoute role="agent">
-                <AgentPanel />
+                <Suspense fallback={<p>Loading agent tools…</p>}>
+                  <AgentPanel />
+                </Suspense>
               </ProtectedRoute>
             }
           />

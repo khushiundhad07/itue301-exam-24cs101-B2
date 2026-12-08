@@ -71,3 +71,7 @@ button {
 .error {
   color: crimson;
 }
+.success {
+  color: green;
+  font-weight: bold;
+}

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useAuth } from '../context/AuthContext';
 
 const API_URL = import.meta.env.VITE_API_URL;
 
@@ -8,6 +9,9 @@ function BookParcelPage() {
   const [destinationCity, setDestinationCity] = useState('');
   const [weightKg, setWeightKg] = useState('');
   const [serviceType, setServiceType] = useState('standard');
+  const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
+  const { token } = useAuth();
 
   // Load hubs for the dropdown (public endpoint)
   useEffect(() => {
@@ -21,9 +25,25 @@ function BookParcelPage() {
   const weight = parseFloat(weightKg) || 0;
   const estimate = weight > 0 ? Math.round((50 + 20 * weight) * (serviceType === 'express' ? 1.5 : 1)) : 0;
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
-    // API call added in Task 2
+    setMessage('');
+    setError('');
+    try {
+      const res = await fetch(`${API_URL}/api/v1/parcels`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ originHubId, destinationCity, weightKg: Number(weightKg), serviceType }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.message);
+        return;
+      }
+      setMessage(`Parcel booked! Tracking ID: ${data.parcel.trackingId}`);
+    } catch {
+      setError('Server not reachable');
+    }
   }
 
   return (
@@ -47,6 +67,8 @@ function BookParcelPage() {
         <p className="estimate">Estimated charge: ₹{estimate}</p>
         <button type="submit">Book Parcel</button>
       </form>
+      {message && <p className="success">{message}</p>}
+      {error && <p className="error">{error}</p>}
     </div>
   );
 }
